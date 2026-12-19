@@ -45,8 +45,7 @@ You need [Node.js](https://nodejs.org/) (CI uses version 26) and a [Discord appl
 5. Register the slash commands. Repeat this whenever their definitions change:
 
    ```sh
-   npm run build:js
-   node --env-file=.env build/setupCommands.js
+   npm run setupCommands:dotenv
    ```
 
 6. Start the bot:
@@ -83,13 +82,15 @@ The auto responder is always on, and its keywords and replies are defined in [`s
 
 ## Development
 
-| Script                 | Description                                    |
-| ---------------------- | ---------------------------------------------- |
-| `npm start`            | Compile and start the bot                      |
-| `npm run start:dotenv` | Same, but load variables from `.env`           |
-| `npm run build:js`     | Compile to `build/`                            |
-| `npm run format`       | Format the code with Prettier                  |
-| `npm run check-format` | Check the formatting without changing anything |
+| Script                         | Description                                    |
+| ------------------------------ | ---------------------------------------------- |
+| `npm start`                    | Compile and start the bot                      |
+| `npm run start:dotenv`         | Same, but load variables from `.env`           |
+| `npm run setupCommands`        | Compile and register the slash commands        |
+| `npm run setupCommands:dotenv` | Same, but load variables from `.env`           |
+| `npm run build:js`             | Compile to `build/`                            |
+| `npm run format`               | Format the code with Prettier                  |
+| `npm run check-format`         | Check the formatting without changing anything |
 
 CI checks the build and formatting on every pull request. Pushes to `main` also update the `nightly-build` prerelease with the compiled JavaScript.
 

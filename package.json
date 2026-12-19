@@ -15,7 +15,7 @@
   "scripts": {
     "start": "tsc && node build/main.js",
     "start:dotenv": "tsc && node --env-file-if-exists=.env build/main.js",
-    "setupCommands": "tsc && node build/main.js",
+    "setupCommands": "tsc && node build/setupCommands.js",
     "setupCommands:dotenv": "tsc && node --env-file-if-exists=.env build/setupCommands.js",
     "build:js": "tsc",
     "format": "prettier --write .",
