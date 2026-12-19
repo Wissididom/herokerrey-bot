@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { access, constants, readFile, writeFile } from "node:fs/promises";
 import { EmbedBuilder, TextChannel } from "discord.js";
 import { schedule } from "node-cron";
 
@@ -65,12 +65,21 @@ async function handleQotd(channel: TextChannel) {
 // Creates the file with an empty list if it does not exist yet.
 // Returns false if that fails, as used questions could not be tracked then.
 async function ensureIgnoredQotdFile(): Promise<boolean> {
+  if (await fileExists("./ignored_qotd.json")) return true;
   try {
-    await writeFile("./ignored_qotd.json", "[]", { flag: "wx" });
+    await writeFile("./ignored_qotd.json", "[]");
     return true;
-  } catch (err: any) {
-    if (err.code === "EEXIST") return true;
+  } catch (err) {
     console.error("Could not create ignored_qotd.json, skipping QOTD", err);
+    return false;
+  }
+}
+
+async function fileExists(path: string) {
+  try {
+    await access(path, constants.F_OK);
+    return true;
+  } catch (err) {
     return false;
   }
 }
