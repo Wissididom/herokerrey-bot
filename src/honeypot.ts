@@ -44,7 +44,8 @@ export async function handleHoneypot(
         const channel =
           await message.guild?.channels.fetch(honeypotLogChannelId);
         if (channel?.isSendable()) {
-          const prefix = `<@${message.author.id}> (${message.author.username}) triggered honeypot:\nMessage:\n\`\`\`\n`;
+          const header = `<@${message.author.id}> (${message.author.username}) triggered honeypot:\n`;
+          const prefix = `${header}Message:\n\`\`\`\n`;
           const suffix = "\n```";
           const maxLength = MAX_MESSAGE_LENGTH - prefix.length - suffix.length;
           const isTooLong = message.content.length > maxLength;
@@ -52,7 +53,9 @@ export async function handleHoneypot(
             ? `${message.content.slice(0, maxLength - 1)}…`
             : message.content;
           await channel.send({
-            content: `${prefix}${content}${suffix}`,
+            content: message.content
+              ? `${prefix}${content}${suffix}`
+              : `${header}<No Message>`,
             files: isTooLong
               ? [
                   new AttachmentBuilder(Buffer.from(message.content), {
