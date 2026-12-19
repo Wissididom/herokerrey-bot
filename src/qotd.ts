@@ -33,21 +33,26 @@ async function handleQotd(channel: TextChannel, qotdLink: string) {
       await readFile("./ignored_qotd.json", "utf8"),
     );
     try {
-      const response: string = await fetch(qotdLink, {
+      const response = await fetch(qotdLink, {
         headers: {
           "User-Agent": "Wissididom/herokerrey-bot",
         },
-      }).then((res) => res.text());
-      const lines: string[] = fisherYatesShuffle(response.split(/\r?\n/g));
-      let chosenLine: string | null = null;
-      for (const line of lines) {
-        if (!ignoredQotd.includes(line)) {
-          chosenLine = line;
-          ignoredQotd.push(line);
-          break;
-        }
+      });
+      if (!response.ok) {
+        throw new Error(`Could not fetch QOTD list: HTTP ${response.status}`);
       }
-      if (lines.length == ignoredQotd.length + 1) ignoredQotd = [];
+      const questions: string[] = (await response.text())
+        .split(/\r?\n/g)
+        .filter((line) => line.trim() !== "");
+      if (questions.length < 1) throw new Error("QOTD list is empty");
+      let unused = questions.filter((line) => !ignoredQotd.includes(line));
+      if (unused.length < 1) {
+        // Every question has been used, start over
+        ignoredQotd = [];
+        unused = questions;
+      }
+      const chosenLine = unused[Math.floor(Math.random() * unused.length)];
+      ignoredQotd.push(chosenLine);
       console.log(chosenLine);
       await channel.send({
         embeds: [
@@ -75,12 +80,4 @@ async function ensureIgnoredQotdFile(): Promise<boolean> {
     console.error("Could not create ignored_qotd.json, skipping QOTD", err);
     return false;
   }
-}
-
-function fisherYatesShuffle(array: string[]) {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-  return array;
 }
