@@ -1,5 +1,7 @@
 import { Attachment, Message, PermissionsBitField } from "discord.js";
 
+const MAX_MESSAGE_LENGTH = 2000; // Discord limit for bot messages
+
 export async function handleHoneypot(
   message: Message,
   honeypotChannelId: string,
@@ -46,13 +48,21 @@ export async function handleHoneypot(
           for (const [_, attachment] of message.attachments) {
             attachments.push(attachment);
           }
-          await channel?.send({
-            content: `<@${message.author.id}> (${message.author.username}) triggered honeypot:\nMessage:\n\`\`\`\n${message.content}\n\`\`\``,
+          const prefix = `<@${message.author.id}> (${message.author.username}) triggered honeypot:\nMessage:\n\`\`\`\n`;
+          const suffix = "\n```";
+          const maxLength = MAX_MESSAGE_LENGTH - prefix.length - suffix.length;
+          const content =
+            message.content.length > maxLength
+              ? `${message.content.slice(0, maxLength - 1)}…`
+              : message.content;
+          await channel.send({
+            content: `${prefix}${content}${suffix}`,
             files: attachments,
           });
         }
-      } catch {
-        // do nothing as this should only happen if there are connectivity problems with Discord, permission problems or not finding the channel
+      } catch (err) {
+        // Should only happen if there are connectivity problems with Discord, permission problems or the channel can't be found
+        console.error("Could not log honeypot trigger", err);
       }
     }
   }
