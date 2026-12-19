@@ -66,7 +66,7 @@ export async function handleYuh(
           process.env.YUH_EMOTE_CODE
         } !!!!!! ‼️`,
       });
-      setTimeout(() => angryReply.delete(), 10000);
+      setTimeout(() => angryReply.delete().catch(console.error), 10000);
       if (!process.env.YUH_LOG_THREAD) {
         return; // Log thread not in env vars. Skip searching for it
       }
@@ -74,7 +74,7 @@ export async function handleYuh(
         YUH_LOG_THREAD ??
         (await findThreadById(message, process.env.YUH_LOG_THREAD!));
       if (YUH_LOG_THREAD) {
-        YUH_LOG_THREAD.send({
+        await YUH_LOG_THREAD.send({
           content: `<@${message.author?.id}> did NOT YUH!!!!!!!!`,
         });
       }

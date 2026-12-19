@@ -1,4 +1,29 @@
-import { Attachment, Message, PermissionsBitField } from "discord.js";
+import {
+  AttachmentBuilder,
+  Message,
+  MessageReferenceType,
+  MessageSnapshot,
+  PermissionsBitField,
+} from "discord.js";
+
+const MAX_MESSAGE_LENGTH = 2000; // Discord limit for bot messages
+
+// Label for the log if a message has no text
+function describeMessageWithoutText(
+  message: Message | MessageSnapshot,
+): string {
+  if (message.reference?.type === MessageReferenceType.Forward) {
+    return "<Forwarded Message>";
+  }
+  if (message.stickers.size > 0) {
+    const names = message.stickers.map((sticker) => sticker.name).join(", ");
+    return `<Sticker: ${names}>`;
+  }
+  if (message.poll) {
+    return `<Poll: ${message.poll.question.text ?? "Unknown question"}>`;
+  }
+  return "<No Content>";
+}
 
 export async function handleHoneypot(
   message: Message,
@@ -42,17 +67,46 @@ export async function handleHoneypot(
         const channel =
           await message.guild?.channels.fetch(honeypotLogChannelId);
         if (channel?.isSendable()) {
-          const attachments: Attachment[] = [];
-          for (const [_, attachment] of message.attachments) {
-            attachments.push(attachment);
-          }
-          await channel?.send({
-            content: `<@${message.author.id}> (${message.author.username}) triggered honeypot:\nMessage:\n\`\`\`\n${message.content}\n\`\`\``,
-            files: attachments,
+          const header = `<@${message.author.id}> (${message.author.username}) triggered honeypot:\n`;
+          // Forwards have no content themselves, only a copy of the original
+          const forward =
+            message.reference?.type === MessageReferenceType.Forward
+              ? message.messageSnapshots.first()
+              : undefined;
+          const source = forward ?? message;
+          const label = forward ? "Forwarded Message" : "Message";
+          const text = source.content ?? "";
+          const prefix = `${header}${label}:\n\`\`\`\n`;
+          const suffix = "\n```";
+          const maxLength = MAX_MESSAGE_LENGTH - prefix.length - suffix.length;
+          const isTooLong = text.length > maxLength;
+          const content = isTooLong ? `${text.slice(0, maxLength - 1)}…` : text;
+          await channel.send({
+            content: text
+              ? `${prefix}${content}${suffix}`
+              : `${header}${label}: ${describeMessageWithoutText(source)}`,
+            // Show mentions without pinging anyone, as the text comes from the user
+            allowedMentions: { parse: [] },
+            files: isTooLong
+              ? [
+                  new AttachmentBuilder(Buffer.from(text), {
+                    name: forward ? "full-forward.txt" : "full-message.txt",
+                  }),
+                ]
+              : [],
           });
+          // Sent separately, so the text is still logged if this fails and the
+          // text file does not count towards the limit of 10 files per message
+          if (source.attachments.size > 0) {
+            await channel.send({
+              content: `Attachments from ${message.author.username}:`,
+              files: [...source.attachments.values()],
+            });
+          }
         }
-      } catch {
-        // do nothing as this should only happen if there are connectivity problems with Discord, permission problems or not finding the channel
+      } catch (err) {
+        // Should only happen if there are connectivity problems with Discord, permission problems or the channel can't be found
+        console.error("Could not log honeypot trigger", err);
       }
     }
   }

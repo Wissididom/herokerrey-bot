@@ -52,6 +52,12 @@ const client = new Client({
   ],
 });
 
+// Also receives errors thrown in the async event handlers below. Without this
+// listener, a single failed Discord request would crash the bot.
+client.on(Events.Error, (err) => {
+  console.error("Discord client error:", err);
+});
+
 client.on(Events.ClientReady, async () => {
   console.log(`Logged in as ${client.user?.tag}!`);
   client.user?.setActivity({
