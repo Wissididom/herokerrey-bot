@@ -2,13 +2,16 @@ import {
   AttachmentBuilder,
   Message,
   MessageReferenceType,
+  MessageSnapshot,
   PermissionsBitField,
 } from "discord.js";
 
 const MAX_MESSAGE_LENGTH = 2000; // Discord limit for bot messages
 
 // Label for the log if a message has no text
-function describeMessageWithoutText(message: Message): string {
+function describeMessageWithoutText(
+  message: Message | MessageSnapshot,
+): string {
   if (message.reference?.type === MessageReferenceType.Forward) {
     return "<Forwarded Message>";
   }
@@ -65,33 +68,39 @@ export async function handleHoneypot(
           await message.guild?.channels.fetch(honeypotLogChannelId);
         if (channel?.isSendable()) {
           const header = `<@${message.author.id}> (${message.author.username}) triggered honeypot:\n`;
-          const prefix = `${header}Message:\n\`\`\`\n`;
+          // Forwards have no content themselves, only a copy of the original
+          const forward =
+            message.reference?.type === MessageReferenceType.Forward
+              ? message.messageSnapshots.first()
+              : undefined;
+          const source = forward ?? message;
+          const label = forward ? "Forwarded Message" : "Message";
+          const text = source.content ?? "";
+          const prefix = `${header}${label}:\n\`\`\`\n`;
           const suffix = "\n```";
           const maxLength = MAX_MESSAGE_LENGTH - prefix.length - suffix.length;
-          const isTooLong = message.content.length > maxLength;
-          const content = isTooLong
-            ? `${message.content.slice(0, maxLength - 1)}…`
-            : message.content;
+          const isTooLong = text.length > maxLength;
+          const content = isTooLong ? `${text.slice(0, maxLength - 1)}…` : text;
           await channel.send({
-            content: message.content
+            content: text
               ? `${prefix}${content}${suffix}`
-              : `${header}Message: ${describeMessageWithoutText(message)}`,
+              : `${header}${label}: ${describeMessageWithoutText(source)}`,
             // Show mentions without pinging anyone, as the text comes from the user
             allowedMentions: { parse: [] },
             files: isTooLong
               ? [
-                  new AttachmentBuilder(Buffer.from(message.content), {
-                    name: "full-message.txt",
+                  new AttachmentBuilder(Buffer.from(text), {
+                    name: forward ? "full-forward.txt" : "full-message.txt",
                   }),
                 ]
               : [],
           });
           // Sent separately, so the text is still logged if this fails and the
           // text file does not count towards the limit of 10 files per message
-          if (message.attachments.size > 0) {
+          if (source.attachments.size > 0) {
             await channel.send({
               content: `Attachments from ${message.author.username}:`,
-              files: [...message.attachments.values()],
+              files: [...source.attachments.values()],
             });
           }
         }
