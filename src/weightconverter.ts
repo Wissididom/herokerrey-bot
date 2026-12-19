@@ -137,7 +137,7 @@ export async function handleWeightConverter(interaction: Interaction) {
         await interaction.editReply({
           content: response,
         });
-        console.log(`[lengths] ${response} (Public: ${pub})`);
+        console.log(`[weights] ${response} (Public: ${pub})`);
         break;
       }
     }
