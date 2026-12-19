@@ -77,7 +77,7 @@ Only `DISCORD_TOKEN` is required.
 | `HONEYPOT_CHANNEL`                     | ID of the honeypot channel. Disabled if unset                                                     |
 | `HONEYPOT_LOG_CHANNEL`                 | ID of the channel where honeypot triggers are logged                                              |
 
-Used questions are tracked in `ignored_qotd.json` in the working directory. The bot creates this file if it does not exist. If it cannot be created, no question is posted.
+Used questions are tracked in `ignored_qotd.json` in the working directory. The bot creates this file if it does not exist and starts over with an empty list if it is damaged. If it cannot be created, no question is posted.
 
 The auto responder is always on, and its keywords and replies are defined in [`src/autoresponder.ts`](src/autoresponder.ts). The birthday bot's user ID is set in [`src/main.ts`](src/main.ts).
 
