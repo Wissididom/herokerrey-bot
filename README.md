@@ -30,7 +30,7 @@ Responses are only visible to you unless you set the `public` option to `True`.
 
 You need [Node.js](https://nodejs.org/) (CI uses version 26) and a [Discord application](https://discord.com/developers/applications) with a bot user.
 
-1. In the Developer Portal, enable the **Presence**, **Server Members** and **Message Content** privileged intents.
+1. In the Developer Portal, enable the **Server Members** and **Message Content** privileged intents.
 2. Invite the bot to your server. Depending on the features you use, it needs these permissions: View Channels, Send Messages, Send Messages in Threads, Embed Links, Attach Files, Manage Messages, Manage Webhooks and Ban Members.
 3. Install the dependencies and create your configuration:
 
