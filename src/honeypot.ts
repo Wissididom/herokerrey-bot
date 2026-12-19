@@ -1,4 +1,4 @@
-import { Attachment, Message, PermissionsBitField } from "discord.js";
+import { AttachmentBuilder, Message, PermissionsBitField } from "discord.js";
 
 const MAX_MESSAGE_LENGTH = 2000; // Discord limit for bot messages
 
@@ -44,21 +44,31 @@ export async function handleHoneypot(
         const channel =
           await message.guild?.channels.fetch(honeypotLogChannelId);
         if (channel?.isSendable()) {
-          const attachments: Attachment[] = [];
-          for (const [_, attachment] of message.attachments) {
-            attachments.push(attachment);
-          }
           const prefix = `<@${message.author.id}> (${message.author.username}) triggered honeypot:\nMessage:\n\`\`\`\n`;
           const suffix = "\n```";
           const maxLength = MAX_MESSAGE_LENGTH - prefix.length - suffix.length;
-          const content =
-            message.content.length > maxLength
-              ? `${message.content.slice(0, maxLength - 1)}…`
-              : message.content;
+          const isTooLong = message.content.length > maxLength;
+          const content = isTooLong
+            ? `${message.content.slice(0, maxLength - 1)}…`
+            : message.content;
           await channel.send({
             content: `${prefix}${content}${suffix}`,
-            files: attachments,
+            files: isTooLong
+              ? [
+                  new AttachmentBuilder(Buffer.from(message.content), {
+                    name: "full-message.txt",
+                  }),
+                ]
+              : [],
           });
+          // Sent separately, so the text is still logged if this fails and the
+          // text file does not count towards the limit of 10 files per message
+          if (message.attachments.size > 0) {
+            await channel.send({
+              content: `Attachments from ${message.author.username}:`,
+              files: [...message.attachments.values()],
+            });
+          }
         }
       } catch (err) {
         // Should only happen if there are connectivity problems with Discord, permission problems or the channel can't be found
