@@ -49,13 +49,7 @@ You need [Node.js](https://nodejs.org/) (CI uses version 26) and a [Discord appl
    node --env-file=.env build/setupCommands.js
    ```
 
-6. If you use the Question of the Day, create the file that tracks used questions. Without it, nothing is posted:
-
-   ```sh
-   echo "[]" > ignored_qotd.json
-   ```
-
-7. Start the bot:
+6. Start the bot:
 
    ```sh
    npm run start:dotenv
@@ -82,6 +76,8 @@ Only `DISCORD_TOKEN` is required.
 | `QOTD_SECOND`                          | Second to post at (default: `0`)                                                                |
 | `HONEYPOT_CHANNEL`                     | ID of the honeypot channel. Disabled if unset                                                   |
 | `HONEYPOT_LOG_CHANNEL`                 | ID of the channel where honeypot triggers are logged                                            |
+
+Used questions are tracked in `ignored_qotd.json` in the working directory. The bot creates this file if it does not exist. If it cannot be created, no question is posted.
 
 The auto responder is always on, and its keywords and replies are defined in [`src/autoresponder.ts`](src/autoresponder.ts). The birthday bot's user ID is set in [`src/main.ts`](src/main.ts).
 
