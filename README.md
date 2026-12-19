@@ -49,13 +49,7 @@ You need [Node.js](https://nodejs.org/) (CI uses version 26) and a [Discord appl
    node --env-file=.env build/setupCommands.js
    ```
 
-6. If you use the Question of the Day, create the file that tracks used questions. Without it, nothing is posted:
-
-   ```sh
-   echo "[]" > ignored_qotd.json
-   ```
-
-7. Start the bot:
+6. Start the bot:
 
    ```sh
    npm run start:dotenv
@@ -67,21 +61,23 @@ You need [Node.js](https://nodejs.org/) (CI uses version 26) and a [Discord appl
 
 Only `DISCORD_TOKEN` is required.
 
-| Variable                               | Description                                                                                     |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `DISCORD_TOKEN`                        | Discord bot token                                                                               |
-| `YUH_CHANNEL`                          | ID of the yuh channel                                                                           |
-| `YUH_EMOTE_CODE`                       | Emote for the yuh channel, e.g. `<:yuh:1221579351384915968>`. Set this if you use `YUH_CHANNEL` |
-| `YUH_LOG_THREAD`                       | ID of the thread where violations are logged                                                    |
-| `AUTO_RESPONDER_EXCLUSION_CHANNEL_IDS` | Comma-separated IDs (no spaces) of channels the auto responder ignores                          |
-| `QOTD_CHANNEL`                         | ID of the Question of the Day channel. Disabled if unset                                        |
-| `QOTD_LINK`                            | URL of a plain text file with one question per line                                             |
-| `QOTD_TIMEZONE`                        | Timezone of the posting time, e.g. `Europe/Berlin`                                              |
-| `QOTD_HOUR`                            | Hour to post at (default: `0`)                                                                  |
-| `QOTD_MINUTE`                          | Minute to post at (default: `0`)                                                                |
-| `QOTD_SECOND`                          | Second to post at (default: `0`)                                                                |
-| `HONEYPOT_CHANNEL`                     | ID of the honeypot channel. Disabled if unset                                                   |
-| `HONEYPOT_LOG_CHANNEL`                 | ID of the channel where honeypot triggers are logged                                            |
+| Variable                               | Description                                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `DISCORD_TOKEN`                        | Discord bot token                                                                                 |
+| `YUH_CHANNEL`                          | ID of the yuh channel                                                                             |
+| `YUH_EMOTE_CODE`                       | Emote for the yuh channel, e.g. `<:yuh:1221579351384915968>`. Set this if you use `YUH_CHANNEL`   |
+| `YUH_LOG_THREAD`                       | ID of the thread where violations are logged                                                      |
+| `AUTO_RESPONDER_EXCLUSION_CHANNEL_IDS` | Comma-separated IDs (no spaces) of channels the auto responder ignores                            |
+| `QOTD_CHANNEL`                         | ID of the Question of the Day channel. Disabled if unset                                          |
+| `QOTD_LINK`                            | URL of a plain text file with one question per line. The Question of the Day is disabled if unset |
+| `QOTD_TIMEZONE`                        | Timezone of the posting time, e.g. `Europe/Berlin`                                                |
+| `QOTD_HOUR`                            | Hour to post at (default: `0`)                                                                    |
+| `QOTD_MINUTE`                          | Minute to post at (default: `0`)                                                                  |
+| `QOTD_SECOND`                          | Second to post at (default: `0`)                                                                  |
+| `HONEYPOT_CHANNEL`                     | ID of the honeypot channel. Disabled if unset                                                     |
+| `HONEYPOT_LOG_CHANNEL`                 | ID of the channel where honeypot triggers are logged                                              |
+
+Used questions are tracked in `ignored_qotd.json` in the working directory. The bot creates this file if it does not exist. If it cannot be created, no question is posted.
 
 The auto responder is always on, and its keywords and replies are defined in [`src/autoresponder.ts`](src/autoresponder.ts). The birthday bot's user ID is set in [`src/main.ts`](src/main.ts).
 

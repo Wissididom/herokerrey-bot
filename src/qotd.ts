@@ -1,8 +1,13 @@
-import { access, constants, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { EmbedBuilder, TextChannel } from "discord.js";
 import { schedule } from "node-cron";
 
 export function scheduleQotd(channel: TextChannel) {
+  const qotdLink = process.env.QOTD_LINK;
+  if (!qotdLink) {
+    console.log("QOTD_LINK is not set, QOTD is disabled");
+    return;
+  }
   const cron: string = `${process.env.QOTD_SECOND ?? "0"} ${
     process.env.QOTD_MINUTE ?? "0"
   } ${process.env.QOTD_HOUR ?? "0"} * * *`;
@@ -14,7 +19,7 @@ export function scheduleQotd(channel: TextChannel) {
   schedule(
     cron,
     async () => {
-      await handleQotd(channel);
+      await handleQotd(channel, qotdLink);
     },
     {
       timezone: process.env.QOTD_TIMEZONE,
@@ -22,20 +27,17 @@ export function scheduleQotd(channel: TextChannel) {
   );
 }
 
-async function handleQotd(channel: TextChannel) {
-  if (await fileExists("./ignored_qotd.json")) {
+async function handleQotd(channel: TextChannel, qotdLink: string) {
+  if (await ensureIgnoredQotdFile()) {
     let ignoredQotd: string[] = JSON.parse(
       await readFile("./ignored_qotd.json", "utf8"),
     );
     try {
-      const qotdLink = process.env.QOTD_LINK;
-      const response: string = qotdLink
-        ? await fetch(qotdLink, {
-            headers: {
-              "User-Agent": "Wissididom/herokerrey-bot",
-            },
-          }).then((res) => res.text())
-        : "";
+      const response: string = await fetch(qotdLink, {
+        headers: {
+          "User-Agent": "Wissididom/herokerrey-bot",
+        },
+      }).then((res) => res.text());
       const lines: string[] = fisherYatesShuffle(response.split(/\r?\n/g));
       let chosenLine: string | null = null;
       for (const line of lines) {
@@ -62,11 +64,15 @@ async function handleQotd(channel: TextChannel) {
   }
 }
 
-async function fileExists(path: string) {
+// Creates the file with an empty list if it does not exist yet.
+// Returns false if that fails, as used questions could not be tracked then.
+async function ensureIgnoredQotdFile(): Promise<boolean> {
   try {
-    await access(path, constants.F_OK);
+    await writeFile("./ignored_qotd.json", "[]", { flag: "wx" });
     return true;
-  } catch (err) {
+  } catch (err: any) {
+    if (err.code === "EEXIST") return true;
+    console.error("Could not create ignored_qotd.json, skipping QOTD", err);
     return false;
   }
 }
