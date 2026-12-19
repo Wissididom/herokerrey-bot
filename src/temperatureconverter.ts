@@ -115,9 +115,7 @@ export async function handleTemperatureConverter(interaction: Interaction) {
                 // fallthrough
               }
               case "e": {
-                response = `${value} °C = ${
-                  ((value - 273.15) * 4.0) / 5.0
-                } °Ré`;
+                response = `${value} K = ${((value - 273.15) * 4.0) / 5.0} °Ré`;
                 break;
               }
               default: {

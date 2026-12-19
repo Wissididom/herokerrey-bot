@@ -60,7 +60,7 @@ export async function handleLengthConverter(interaction: Interaction) {
                 break;
               }
               case "mi": {
-                response = `${value}mm = ${value / 1609000000}mi`;
+                response = `${value}mm = ${value / 1609000}mi`;
                 break;
               }
               case "yd": {
@@ -142,7 +142,7 @@ export async function handleLengthConverter(interaction: Interaction) {
                 break;
               }
               case "in": {
-                response = `${value}dm = ${value / 3.937}in`;
+                response = `${value}dm = ${value * 3.937}in`;
                 break;
               }
               case "ft": {
@@ -240,7 +240,7 @@ export async function handleLengthConverter(interaction: Interaction) {
                 break;
               }
               case "mi": {
-                response = `${value}km = ${value / 1609}mi`;
+                response = `${value}km = ${value / 1.609}mi`;
                 break;
               }
               case "yd": {
@@ -265,7 +265,7 @@ export async function handleLengthConverter(interaction: Interaction) {
                 break;
               }
               case "dm": {
-                response = `${value}in = ${value / 3937}dm`;
+                response = `${value}in = ${value / 3.937}dm`;
                 break;
               }
               case "m": {
@@ -442,7 +442,7 @@ export async function handleLengthConverter(interaction: Interaction) {
         await interaction.editReply({
           content: response,
         });
-        console.log(`[weights] ${response} (Public: ${pub})`);
+        console.log(`[lengths] ${response} (Public: ${pub})`);
         break;
       }
     }
