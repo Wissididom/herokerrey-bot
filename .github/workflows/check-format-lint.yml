@@ -26,5 +26,4 @@ jobs:
           git --no-pager diff --exit-code --color=never
       - name: Check lint
         run: |
-          echo "TODO: Implement linting"
-          git --no-pager diff --exit-code --color=never
+          npm run lint

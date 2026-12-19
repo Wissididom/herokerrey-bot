@@ -157,5 +157,5 @@ if (!process.env.DISCORD_TOKEN) {
     "DISCORD_TOKEN not found! You must specify your Discord bot token as DISCORD_TOKEN environment variable or put it in a `.env` file and use the `--env` command line switch",
   );
 } else {
-  client.login(process.env.DISCORD_TOKEN);
+  void client.login(process.env.DISCORD_TOKEN);
 }

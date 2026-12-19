@@ -16,7 +16,7 @@ if (!token) {
 
 const rest = new REST().setToken(token);
 
-(async () => {
+void (async () => {
   const registerArray = [
     new SlashCommandBuilder()
       .setName("timestamp")
