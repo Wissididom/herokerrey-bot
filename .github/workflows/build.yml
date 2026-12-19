@@ -15,7 +15,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: ["ubuntu-latest"] # TODO: Add more OSs when adding executable building
+        os: ["ubuntu-latest"]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -32,45 +32,3 @@ jobs:
       - name: Test
         run: |
           npm test
-      - name: Compress
-        run: |
-          zip -r herokerrey-bot-js.zip build/*
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: herokerrey-bot-js
-          path: herokerrey-bot-js.zip
-  create-release:
-    needs: [build]
-    runs-on: ubuntu-latest
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main')
-    permissions:
-      "contents": "write"
-
-    steps:
-      - uses: actions/checkout@v7
-        name: Checkout Code
-
-      - uses: actions/download-artifact@v8
-        name: Download artifacts
-        with:
-          path: release-artifacts/
-          merge-multiple: true
-
-      - name: Create release
-        uses: ncipollo/release-action@v1.21.0
-        with:
-          replacesArtifacts: true
-          allowUpdates: true
-          artifactErrorsFailBuild: true
-          artifacts: "release-artifacts/*"
-          body: ${{ github.event.head_commit.message }}
-          prerelease: true
-          name: Nightly Release
-          tag: nightly-build
-
-      - name: Update nightly-build tag
-        run: |
-          git tag -f nightly-build
-          git push -f origin nightly-build
-        shell: bash
