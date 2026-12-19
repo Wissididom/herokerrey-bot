@@ -1,6 +1,26 @@
-import { AttachmentBuilder, Message, PermissionsBitField } from "discord.js";
+import {
+  AttachmentBuilder,
+  Message,
+  MessageReferenceType,
+  PermissionsBitField,
+} from "discord.js";
 
 const MAX_MESSAGE_LENGTH = 2000; // Discord limit for bot messages
+
+// Label for the log if a message has no text
+function describeMessageWithoutText(message: Message): string {
+  if (message.reference?.type === MessageReferenceType.Forward) {
+    return "<Forwarded Message>";
+  }
+  if (message.stickers.size > 0) {
+    const names = message.stickers.map((sticker) => sticker.name).join(", ");
+    return `<Sticker: ${names}>`;
+  }
+  if (message.poll) {
+    return `<Poll: ${message.poll.question.text ?? "Unknown question"}>`;
+  }
+  return "<No Content>";
+}
 
 export async function handleHoneypot(
   message: Message,
@@ -55,7 +75,9 @@ export async function handleHoneypot(
           await channel.send({
             content: message.content
               ? `${prefix}${content}${suffix}`
-              : `${header}<No Message>`,
+              : `${header}Message: ${describeMessageWithoutText(message)}`,
+            // Show mentions without pinging anyone, as the text comes from the user
+            allowedMentions: { parse: [] },
             files: isTooLong
               ? [
                   new AttachmentBuilder(Buffer.from(message.content), {
