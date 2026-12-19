@@ -27,9 +27,9 @@ export function scheduleQotd(channel: TextChannel) {
   );
 }
 
-async function handleQotd(channel: TextChannel, qotdLink: string) {
+export async function handleQotd(channel: TextChannel, qotdLink: string) {
   if (await ensureIgnoredQotdFile()) {
-    let ignoredQotd: string[] = JSON.parse(
+    let ignoredQotd: string[] = parseIgnoredQotd(
       await readFile("./ignored_qotd.json", "utf8"),
     );
     try {
@@ -67,6 +67,19 @@ async function handleQotd(channel: TextChannel, qotdLink: string) {
       console.error(err);
     }
   }
+}
+
+// Starts over with an empty list if the file is damaged, e.g. after a crash
+// while saving. Otherwise, no QOTD would be posted until it is fixed manually.
+function parseIgnoredQotd(json: string): string[] {
+  try {
+    const ignoredQotd = JSON.parse(json);
+    if (Array.isArray(ignoredQotd)) return ignoredQotd;
+    console.error("ignored_qotd.json is not a list, starting over");
+  } catch (err) {
+    console.error("ignored_qotd.json is damaged, starting over", err);
+  }
+  return [];
 }
 
 // Creates the file with an empty list if it does not exist yet.
