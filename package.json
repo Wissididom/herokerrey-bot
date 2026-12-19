@@ -18,8 +18,10 @@
     "setupCommands": "tsc && node build/main.js",
     "setupCommands:dotenv": "tsc && node --env-file-if-exists=.env build/setupCommands.js",
     "build:js": "tsc",
+    "test": "tsc && node --test \"test/**/*.test.js\"",
     "format": "prettier --write .",
-    "check-format": "prettier --check ."
+    "check-format": "prettier --check .",
+    "lint": "oxlint --type-aware --deny-warnings"
   },
   "dependencies": {
     "discord.js": "^14.28.1",
@@ -28,6 +30,8 @@
   },
   "devDependencies": {
     "@types/luxon": "^3.7.6",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
     "typescript": "^7.0.2"
   }

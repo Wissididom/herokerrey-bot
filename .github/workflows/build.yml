@@ -29,6 +29,9 @@ jobs:
       - name: Compile
         run: |
           npm run build:js
+      - name: Test
+        run: |
+          npm test
       - name: Compress
         run: |
           zip -r herokerrey-bot-js.zip build/*

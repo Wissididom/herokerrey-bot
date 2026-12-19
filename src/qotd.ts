@@ -27,7 +27,7 @@ export function scheduleQotd(channel: TextChannel) {
   );
 }
 
-async function handleQotd(channel: TextChannel, qotdLink: string) {
+export async function handleQotd(channel: TextChannel, qotdLink: string) {
   if (await ensureIgnoredQotdFile()) {
     let ignoredQotd: string[] = JSON.parse(
       await readFile("./ignored_qotd.json", "utf8"),

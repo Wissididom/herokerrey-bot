@@ -91,7 +91,9 @@ The auto responder is always on, and its keywords and replies are defined in [`s
 | `npm run format`       | Format the code with Prettier                  |
 | `npm run check-format` | Check the formatting without changing anything |
 
-CI checks the build and formatting on every pull request. Pushes to `main` also update the `nightly-build` prerelease with the compiled JavaScript.
+Run the tests with `npm test` and the linter with `npm run lint`. The tests use mocked Discord objects, so they need neither a bot token nor a connection to Discord.
+
+CI checks the build, tests, formatting and linting on every pull request. Pushes to `main` also update the `nightly-build` prerelease with the compiled JavaScript.
 
 ## License
 
