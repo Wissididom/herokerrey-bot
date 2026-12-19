@@ -36,7 +36,6 @@ const client = new Client({
     GatewayIntentBits.GuildMessageTyping, // Probably not needed and removed later
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildModeration,
-    GatewayIntentBits.GuildPresences,
     GatewayIntentBits.GuildScheduledEvents,
     GatewayIntentBits.GuildVoiceStates,
     GatewayIntentBits.GuildWebhooks,

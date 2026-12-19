@@ -5,6 +5,8 @@ import {
   MessageFlags,
 } from "discord.js";
 
+const INVALID_INPUT_MESSAGE =
+  "That date, time or timezone is invalid. Please check your input.";
 const SUPPORTED_TIMEZONES: string[] = Intl.supportedValuesOf("timeZone");
 
 function getContent(unix: number, preferUsability: boolean = false) {
@@ -100,7 +102,7 @@ export async function handleTimezoneGenerator(interaction: Interaction) {
             "timezone",
           ) ?? undefined;
         //Intl.DateTimeFormat().resolvedOptions().timeZone // own timezone
-        const unix: number = DateTime.fromObject(
+        const time: DateTime = DateTime.fromObject(
           {
             day,
             month,
@@ -110,7 +112,12 @@ export async function handleTimezoneGenerator(interaction: Interaction) {
             second,
           },
           { zone: timezone },
-        ).toUnixInteger();
+        );
+        if (!time.isValid) {
+          await interaction.editReply({ content: INVALID_INPUT_MESSAGE });
+          break;
+        }
+        const unix: number = time.toUnixInteger();
         await interaction.editReply({
           content: getContent(unix, preferUsability),
         });
@@ -181,15 +188,21 @@ export async function handleTimezoneGenerator(interaction: Interaction) {
           },
           { zone: src },
         );
+        const dstTimeObj: DateTime = srcTimeObj.setZone(dst);
+        if (!srcTimeObj.isValid || !dstTimeObj.isValid) {
+          await interaction.editReply({ content: INVALID_INPUT_MESSAGE });
+          break;
+        }
         const srcTime: string = srcTimeObj.toLocaleString(
           DateTime.DATETIME_HUGE_WITH_SECONDS,
           { locale: "en-US" },
         );
-        const dstTime: string = srcTimeObj
-          .setZone(dst)
-          .toLocaleString(DateTime.DATETIME_HUGE_WITH_SECONDS, {
+        const dstTime: string = dstTimeObj.toLocaleString(
+          DateTime.DATETIME_HUGE_WITH_SECONDS,
+          {
             locale: "en-US",
-          });
+          },
+        );
         await interaction.editReply({
           content: `\`${srcTime}\` (Timezone: \`${src}\`) in \`${dst}\` is \`${dstTime}\``,
         });
@@ -203,11 +216,17 @@ export async function handleTimezoneGenerator(interaction: Interaction) {
           (interaction as ChatInputCommandInteraction).options.getString(
             "timezone",
           ) ?? undefined;
-        const currenttime: string = DateTime.now()
-          .setZone(timezone)
-          .toLocaleString(DateTime.DATETIME_HUGE_WITH_SECONDS, {
+        const time: DateTime = DateTime.now().setZone(timezone);
+        if (!time.isValid) {
+          await interaction.editReply({ content: INVALID_INPUT_MESSAGE });
+          break;
+        }
+        const currenttime: string = time.toLocaleString(
+          DateTime.DATETIME_HUGE_WITH_SECONDS,
+          {
             locale: "en-US",
-          });
+          },
+        );
         await interaction.editReply({
           content: `The current time in \`${timezone}\` is \`${currenttime}\``,
         });

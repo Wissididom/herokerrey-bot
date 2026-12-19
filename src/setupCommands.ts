@@ -222,7 +222,7 @@ const rest = new REST().setToken(token);
           .setDescription("Source length format")
           .setRequired(true)
           .addChoices(
-            { name: "milimeter", value: "mm" },
+            { name: "millimeter", value: "mm" },
             { name: "centimeter", value: "cm" },
             { name: "decimeter", value: "dm" },
             { name: "meter", value: "m" },
@@ -239,7 +239,7 @@ const rest = new REST().setToken(token);
           .setDescription("Target length format")
           .setRequired(true)
           .addChoices(
-            { name: "milimeter", value: "mm" },
+            { name: "millimeter", value: "mm" },
             { name: "centimeter", value: "cm" },
             { name: "decimeter", value: "dm" },
             { name: "meter", value: "m" },
@@ -314,7 +314,7 @@ const rest = new REST().setToken(token);
           .setDescription("Source volume format")
           .setRequired(true)
           .addChoices(
-            { name: "mililiter", value: "ml" },
+            { name: "milliliter", value: "ml" },
             { name: "liter", value: "l" },
             { name: "gallon", value: "gal" },
           ),
@@ -325,7 +325,7 @@ const rest = new REST().setToken(token);
           .setDescription("Target volume format")
           .setRequired(true)
           .addChoices(
-            { name: "mililiter", value: "ml" },
+            { name: "milliliter", value: "ml" },
             { name: "liter", value: "l" },
             { name: "gallon", value: "gal" },
           ),
