@@ -78,7 +78,7 @@ export async function handleVolumeConverter(interaction: Interaction) {
                 break;
               }
               case "l": {
-                response = `${value}gal = ${value / 3.785}l`;
+                response = `${value}gal = ${value * 3.785}l`;
                 break;
               }
               case "gal": {
