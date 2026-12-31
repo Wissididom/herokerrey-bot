@@ -85,16 +85,20 @@ async function trigger(
     },
     ...overrides,
   };
-  await handleHoneypot(message, "5", "6");
+  const triggered = await handleHoneypot(message, {
+    channelId: "5",
+    logChannelId: "6",
+  });
   for (const { content, files } of sent) {
     assert.ok(content.length <= 2000);
     assert.ok((files ?? []).length <= 10);
   }
-  return { actions, sent };
+  return { actions, sent, triggered };
 }
 
 test("soft-bans and logs the message", async () => {
-  const { actions, sent } = await trigger({ content: "scam" });
+  const { actions, sent, triggered } = await trigger({ content: "scam" });
+  assert.equal(triggered, true);
   assert.deepEqual(actions, ["ban", "unban"]);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].content, `${HEADER}Message:\n\`\`\`\nscam\n\`\`\``);
@@ -104,7 +108,11 @@ test("soft-bans and logs the message", async () => {
 
 test("ignores administrators and other channels", async () => {
   for (const options of [{ administrator: true }, { channelId: "1" }]) {
-    const { actions, sent } = await trigger({ content: "hi" }, options);
+    const { actions, sent, triggered } = await trigger(
+      { content: "hi" },
+      options,
+    );
+    assert.equal(triggered, false);
     assert.deepEqual(actions, []);
     assert.deepEqual(sent, []);
   }
