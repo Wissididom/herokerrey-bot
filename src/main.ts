@@ -60,14 +60,14 @@ client.on(Events.Error, (err) => {
 });
 
 client.on(Events.ClientReady, async (readyClient) => {
-  console.log(`Logged in as ${client.user?.tag}!`);
-  client.user?.setActivity({
+  console.log(`Logged in as ${readyClient.user.tag}!`);
+  readyClient.user.setActivity({
     name: "twitch.tv/herokerrey",
     type: ActivityType.Watching,
   });
   await syncCommands(readyClient.rest, readyClient.application.id, commands);
   if (process.env.QOTD_CHANNEL) {
-    const channel: Channel | null = await client.channels.fetch(
+    const channel: Channel | null = await readyClient.channels.fetch(
       process.env.QOTD_CHANNEL!,
     );
     if (channel) {
