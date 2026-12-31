@@ -116,8 +116,7 @@ client.on(Events.MessageCreate, async (msg: Message) => {
   const honeypotTriggered = await handleHoneypot(msg, {
     channelId: process.env.HONEYPOT_CHANNEL,
     logChannelId: process.env.HONEYPOT_LOG_CHANNEL,
-    dmMessage: (channelName) =>
-      `You sent a message in the ${channelName} channel. If you've been hacked, change your passwords and reset your operating system, for the case that you've gotten Malware on it. You were soft-banned/kicked.`,
+    dmLanguages: ["en"],
   });
   if (honeypotTriggered) return; // Don't respond to the message
   await handleYuh(msg, false);
