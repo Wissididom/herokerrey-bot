@@ -42,19 +42,17 @@ You need [Node.js](https://nodejs.org/) (CI uses version 26) and a [Discord appl
    ```
 
 4. Edit `.env` (see [Configuration](#configuration)). The values in `example.env` are placeholders, so remove the lines you don't need.
-5. Register the slash commands. Repeat this whenever their definitions change:
-
-   ```sh
-   npm run setupCommands:dotenv
-   ```
-
-6. Start the bot:
+5. Start the bot:
 
    ```sh
    npm run start:dotenv
    ```
 
    Use `npm start` instead if the environment variables are already set.
+
+The bot registers its slash commands itself: at every start it compares them with the ones Discord has and updates them if they differ. If that fails, it logs the error and keeps running with the existing commands. To register them by hand, run `npm run setupCommands:dotenv`.
+
+The commands are global for the bot application, so use a separate application for testing. Otherwise a test instance replaces the commands of the real bot.
 
 ## Configuration
 

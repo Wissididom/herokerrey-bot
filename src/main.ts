@@ -18,6 +18,8 @@ import { handleTemperatureConverter } from "./temperatureconverter.js";
 import { handleLengthConverter } from "./lengthconverter.js";
 import { handleWeightConverter } from "./weightconverter.js";
 import { handleVolumeConverter } from "./volumeconverter.js";
+import { syncCommands } from "./command-sync.js";
+import { commands } from "./commands.js";
 import { handleHoneypot } from "./honeypot.js";
 import { scheduleQotd } from "./qotd.js";
 
@@ -57,14 +59,15 @@ client.on(Events.Error, (err) => {
   console.error("Discord client error:", err);
 });
 
-client.on(Events.ClientReady, async () => {
-  console.log(`Logged in as ${client.user?.tag}!`);
-  client.user?.setActivity({
+client.on(Events.ClientReady, async (readyClient) => {
+  console.log(`Logged in as ${readyClient.user.tag}!`);
+  readyClient.user.setActivity({
     name: "twitch.tv/herokerrey",
     type: ActivityType.Watching,
   });
+  await syncCommands(readyClient.rest, readyClient.application.id, commands);
   if (process.env.QOTD_CHANNEL) {
-    const channel: Channel | null = await client.channels.fetch(
+    const channel: Channel | null = await readyClient.channels.fetch(
       process.env.QOTD_CHANNEL!,
     );
     if (channel) {
