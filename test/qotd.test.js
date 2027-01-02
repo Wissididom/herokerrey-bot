@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 
+import { MessageFlags } from "discord.js";
 import { getTasks } from "node-cron";
 
 import { handleQotd, scheduleQotd } from "../build/qotd.js";
@@ -47,7 +48,8 @@ beforeEach(async () => {
 async function postQotd() {
   const posted = [];
   const channel = {
-    send: async (message) => posted.push(message.embeds[0].data.description),
+    send: async (message) =>
+      posted.push(message.components[0].toJSON().components[1].content),
   };
   await handleQotd(channel, url);
   return posted;
@@ -61,6 +63,22 @@ test("creates the file if it is missing", async () => {
   body = "A";
   assert.deepEqual(await postQotd(), ["A"]);
   assert.deepEqual(await usedQuestions(), ["A"]);
+});
+
+test("sends a Components V2 message that pings nobody", async () => {
+  body = "What would you ask @everyone?";
+  const messages = [];
+  await handleQotd({ send: async (message) => messages.push(message) }, url);
+  assert.equal(messages.length, 1);
+  const [{ components, flags, allowedMentions }] = messages;
+  assert.equal(flags, MessageFlags.IsComponentsV2);
+  assert.deepEqual(allowedMentions, { parse: [] });
+  const container = components[0].toJSON();
+  assert.equal(container.accent_color, 0xe75eff);
+  assert.deepEqual(
+    container.components.map((component) => component.content),
+    ["## ❓❔ Question of the Day ❔❓", body],
+  );
 });
 
 test("posts every question once per round and skips blank lines", async () => {
