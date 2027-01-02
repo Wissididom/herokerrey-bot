@@ -1,5 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { EmbedBuilder, TextChannel } from "discord.js";
+import {
+  ContainerBuilder,
+  MessageFlags,
+  TextChannel,
+  TextDisplayBuilder,
+} from "discord.js";
 import { schedule } from "node-cron";
 
 export function scheduleQotd(channel: TextChannel) {
@@ -55,12 +60,19 @@ export async function handleQotd(channel: TextChannel, qotdLink: string) {
       ignoredQotd.push(chosenLine);
       console.log(chosenLine);
       await channel.send({
-        embeds: [
-          new EmbedBuilder()
-            .setTitle("❓❔ Question of the Day ❔❓")
-            .setDescription(chosenLine)
-            .setColor(0xe75eff),
+        components: [
+          new ContainerBuilder()
+            .setAccentColor(0xe75eff)
+            .addTextDisplayComponents(
+              new TextDisplayBuilder().setContent(
+                "## ❓❔ Question of the Day ❔❓",
+              ),
+              new TextDisplayBuilder().setContent(chosenLine),
+            ),
         ],
+        flags: MessageFlags.IsComponentsV2,
+        // Unlike in an embed, mentions in components would ping
+        allowedMentions: { parse: [] },
       });
       await writeFile("./ignored_qotd.json", JSON.stringify(ignoredQotd));
     } catch (err) {

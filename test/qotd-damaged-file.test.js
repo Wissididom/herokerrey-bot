@@ -25,7 +25,8 @@ async function postQotd(fileContent) {
   await writeFile("ignored_qotd.json", fileContent);
   const posted = [];
   const channel = {
-    send: async (message) => posted.push(message.embeds[0].data.description),
+    send: async (message) =>
+      posted.push(message.components[0].toJSON().components[1].content),
   };
   await handleQotd(channel, "data:text/plain,A%0AB");
   return posted;
